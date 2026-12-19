@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>পরীক্ষার অনুশীলন</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f5;--ink:#12271f;--line:#cfdcd5;--acc:#0f766e;--onacc:#fff;--card:#fff;--bad:#b42318;--good:#1a7f4b;--mute:#5a6e64;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#101a16;--ink:#e4efe9;--line:#27382f;--acc:#4fd1c0;--onacc:#07201b;--card:#18251f;--bad:#f08a80;--good:#6fd9a0;--mute:#93a99d;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.5rem;margin:0 0 10px}h2{font-size:1.1rem;margin:20px 0 8px}
+nav{display:flex;gap:6px;margin-bottom:16px}
+nav button{flex:1;padding:10px 6px;border-radius:8px 8px 0 0;border:1px solid var(--line);border-bottom:2px solid var(--line);background:var(--card)}
+nav button[aria-selected=true]{border-bottom-color:var(--acc);font-weight:700;color:var(--acc)}
+input,select,button,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+textarea{width:100%}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.p{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.mute{color:var(--mute);margin:4px 0}.bad{color:var(--bad)}.good{color:var(--good)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.fld{display:grid;grid-template-columns:1fr 120px;gap:6px 10px;align-items:center}
+.op{display:flex;gap:8px;align-items:center;margin:4px 0}.op .do{flex:1}
+.it{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.it span{flex:1}
+.stem{font-size:1.15rem;font-weight:600;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px}
+.opt.on{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.big{font-size:2rem;font-weight:700}
+#tm{font-weight:700}#tm.low{color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+<h1>পরীক্ষার অনুশীলন</h1>
+<nav role="tablist"><button id="t-bank" role="tab">প্রশ্নব্যাংক</button><button id="t-exam" role="tab">পরীক্ষা</button><button id="t-news" role="tab">সাম্প্রতিক</button></nav>
+
+<section id="v-bank">
+<div class="card"><b>নতুন প্রশ্ন যোগ করুন</b>
+<p class="mute">ছবি, PDF, টেক্সট ফাইল বা JSON দিন। অথবা নিচে লেখা পেস্ট করুন।</p>
+<input type="file" id="file" accept="image/*,.pdf,.txt,.json">
+<textarea id="paste" rows="4" placeholder="১. প্রশ্ন?&#10;ক) ... খ) ... গ) ... ঘ) ...&#10;উত্তর: খ"></textarea>
+<div class="row"><button class="p" id="parse" type="button">প্রশ্ন বের করুন</button></div>
+<p class="mute" id="pmsg" role="status"></p></div>
+<div id="draft"></div>
+<h2>প্রশ্নব্যাংক <span id="qc"></span></h2><div id="blist"></div>
+</section>
+
+<section id="v-exam" hidden>
+<div id="setup" class="card"><b>পরীক্ষা ঠিক করুন</b><p class="mute" id="pinfo"></p>
+<div class="fld"><label for="n">প্রশ্নের সংখ্যা</label><input id="n" type="number" min="1" value="20">
+<label for="m">সময় (মিনিট)</label><input id="m" type="number" min="1" value="20">
+<label for="ng">ভুল উত্তরে কাটা নম্বর</label><select id="ng"><option value="0">কাটা নেই</option><option value="0.25" selected>০.২৫</option><option value="0.5">০.৫</option><option value="1">১</option></select>
+<label for="sr">কোন প্রশ্ন থেকে</label><select id="sr"><option value="all">সব প্রশ্ন</option><option value="wrong">শুধু আগে ভুল হওয়া</option></select></div>
+<div class="row"><button class="p" id="go" type="button">পরীক্ষা শুরু</button></div><p class="mute" id="emsg"></p></div>
+<div id="run" hidden><div class="row"><span>সময়: <span id="tm"></span></span></div><div class="card" id="qa"></div>
+<div class="row"><button id="prev" type="button">আগের</button><button id="next" type="button">পরের</button><button class="p" id="fin" type="button">জমা দিন</button></div></div>
+<div id="res" hidden></div>
+</section>
+
+<section id="v-news" hidden>
+<div class="row"><button class="p" id="nf" type="button">আপডেট আনুন</button><label class="mute">অথবা JSON দিন <input type="file" id="nfile" accept=".json"></label></div>
+<p class="mute" id="nmsg" role="status"></p><div id="nlist"></div>
+</section>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var bank=ld("pq-bank",[]),wrong=ld("pq-wrong",[]),news=ld("pq-news",[]),draft=[],ex=null,tm=null,L="কখগঘ";
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function bn(n){return Number(n).toLocaleString("bn-BD")}
+function lt(j){return j<4?L[j]:bn(j+1)}
+function msg(id,t){$(id).textContent=t}
+function show(v){["bank","exam","news"].forEach(function(k){$("v-"+k).hidden=k!==v;$("t-"+k).setAttribute("aria-selected",k===v)});if(v==="exam")info()}
+["bank","exam","news"].forEach(function(k){$("t-"+k).onclick=function(){show(k)}});
+function loadS(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function li(c){var i=L.indexOf(c);return i>=0?i:"abcd".indexOf(c.toLowerCase())}
+/* প্রশ্ন বের করা */
+function parse(t){
+  var qs=[],cur=null,QR=/^\s*(?:প্রশ্ন\s*)?(?:Q\.?\s*)?[0-9০-৯]{1,3}\s*[.)।:]\s*(.+)/,OR=/(?:^|\s)\(?([কখগঘA-Da-d])[.)।]\s+/g,AR=/(?:উত্তর|উঃ|Ans(?:wer)?)\s*[:\-।]?\s*\(?([কখগঘA-Da-d])(?![\u0980-\u09FFA-Za-z])/i;
+  var CUT=/\s+(?:ব্যাখ্যা|Explanation|Solution|সমাধান)\s*[:：].*$|\s+\S*%\S*\s*[:：].*$/i;
+  function cl(o){o=o.replace(CUT,"");if(/^[A-Za-z0-9]/.test(o))o=o.replace(/[\u0980-\u09FF%].*$/,"");return o.trim()}
+  function flush(){if(cur&&cur.o.length>=2){cur.q=cur.q.trim();cur.o=cur.o.map(cl);qs.push(cur)}}
+  function feed(x){var p=x.split(OR),h=p[0].trim();if(h){if(cur.o.length){var lo=cur.o[cur.o.length-1];if(!(cur.o.length>=4&&/^[A-Za-z0-9]/.test(lo)&&/[\u0980-\u09FF%]/.test(h)))cur.o[cur.o.length-1]+=" "+h}else cur.q+=" "+h}for(var j=1;j<p.length;j+=2)cur.o.push((p[j+1]||"").trim())}
+  t.split(/\r?\n/).forEach(function(r){
+    var ln=r.trim();if(!ln)return;
+    var am=AR.exec(ln);if(am&&cur){cur.a=li(am[1]);return}
+    var qm=QR.exec(ln);
+    if(qm){flush();cur={id:"",q:"",o:[],a:null};feed(qm[1])}else if(cur)feed(ln);
+  });
+  flush();return qs;
+}
+async function pdfText(f){
+  await loadS("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  var d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,out="";
+  for(var i=1;i<=d.numPages;i++){var c=await(await d.getPage(i)).getTextContent(),y=null;
+    c.items.forEach(function(t){var yy=Math.round(t.transform[5]);if(y!==null)out+=Math.abs(yy-y)>3?"\n":" ";out+=t.str;y=yy});out+="\n"}
+  return out;
+}
+async function ocr(f){
+  await loadS("https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js");
+  var r=await Tesseract.recognize(f,"ben+eng",{logger:function(m){if(m.status==="recognizing text")msg("pmsg","ছবি পড়া হচ্ছে "+bn(Math.round(m.progress*100))+"%")}});
+  return r.data.text;
+}
+function norm(a){return (a||[]).map(function(x){var o=(x.o||[]).map(String);return {id:"",q:String(x.q||""),o:o,a:typeof x.a==="number"?x.a:(typeof x.a==="string"&&x.a?li(x.a):null)}}).filter(function(x){return x.q&&x.o.length>=2})}
+function got(qs){draft=qs;renderDraft();msg("pmsg",qs.length?bn(qs.length)+" টি প্রশ্ন পাওয়া গেছে। নিচে দেখে ঠিক করুন এবং প্রতিটির সঠিক উত্তরে টিক দিন।":"কোনো প্রশ্ন বের করা যায়নি। প্রশ্ন নম্বর (১.) ও অপশন (ক) খ) গ) ঘ)) আলাদা লাইনে আছে কি দেখুন, অথবা Claude-এ দিয়ে JSON বানিয়ে নিন।")}
+$("parse").onclick=function(){got(parse($("paste").value))};
+$("file").onchange=async function(){
+  var f=this.files[0];if(!f)return;msg("pmsg","পড়া হচ্ছে...");
+  try{
+    var n=f.name.toLowerCase();
+    if(n.endsWith(".json")){var j=JSON.parse(await f.text());got(norm(Array.isArray(j)?j:(j.bank||j.questions)))}
+    else if(n.endsWith(".pdf")){var t=await pdfText(f);if(t.trim().length<20)msg("pmsg","এই PDF-এ পড়ার মতো লেখা নেই (স্ক্যান করা)। ছবি হিসেবে দিন, অথবা Claude-এ দিয়ে JSON বানিয়ে নিন।");else got(parse(t))}
+    else if(f.type.indexOf("image")===0)got(parse(await ocr(f)));
+    else got(parse(await f.text()));
+  }catch(e){msg("pmsg","ফাইলটি পড়া যায়নি। ইন্টারনেট ঠিক আছে কি দেখুন, বা অন্য ফাইল দিন।")}
+  this.value="";
+};
+function renderDraft(){
+  var h="";
+  draft.forEach(function(q,i){h+='<div class="card" data-i="'+i+'"><textarea class="dq" rows="2">'+esc(q.q)+'</textarea><p class="mute">সঠিক উত্তরে টিক দিন</p>';
+    q.o.forEach(function(o,j){h+='<label class="op"><input type="radio" name="r'+i+'" value="'+j+'"'+(q.a===j?" checked":"")+'><b>'+lt(j)+'</b><input class="do" value="'+esc(o)+'"></label>'});
+    h+='<button type="button" data-d="'+i+'">বাদ দিন</button></div>'});
+  if(draft.length)h+='<div class="row"><button class="p" id="keep" type="button">সবগুলো প্রশ্নব্যাংকে রাখুন</button><button id="drop" type="button">বাতিল</button></div>';
+  $("draft").innerHTML=h;
+}
+function renderBank(){
+  var ok=bank.filter(function(q){return q.a!=null}).length;
+  $("qc").textContent="("+bn(bank.length)+" টি, উত্তরসহ "+bn(ok)+" টি)";
+  $("blist").innerHTML=bank.length?bank.map(function(q){return '<div class="it"><span>'+esc(q.q.slice(0,90))+'</span><select data-s="'+q.id+'" aria-label="সঠিক উত্তর"><option value="">উত্তর?</option>'+q.o.map(function(_,j){return '<option value="'+j+'"'+(q.a===j?" selected":"")+'>'+lt(j)+'</option>'}).join("")+'</select><button type="button" data-x="'+q.id+'" aria-label="মুছুন">✕</button></div>'}).join(""):'<p class="mute">প্রশ্নব্যাংক খালি। ওপরে ছবি, PDF বা লেখা দিয়ে প্রশ্ন যোগ করুন।</p>';
+}
+document.addEventListener("click",function(e){
+  var t=e.target,d=t.getAttribute("data-d"),x=t.getAttribute("data-x");
+  if(d!==null){draft.splice(+d,1);collect();renderDraft()}
+  else if(x){bank=bank.filter(function(q){return q.id!==x});sv("pq-bank",bank);renderBank()}
+  else if(t.id==="drop"){draft=[];renderDraft();msg("pmsg","")}
+  else if(t.id==="keep"){collect();draft.forEach(function(q){q.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);bank.push(q)});
+    msg("pmsg",bn(draft.length)+" টি প্রশ্ন রাখা হয়েছে।");draft=[];sv("pq-bank",bank);renderDraft();renderBank()}
+  else if(t.getAttribute("data-o")!==null&&ex){var j=+t.getAttribute("data-o");if(ex.ans[ex.i]===j)delete ex.ans[ex.i];else ex.ans[ex.i]=j;ask()}
+});
+document.addEventListener("change",function(e){var s=e.target.getAttribute("data-s");if(s){bank.forEach(function(q){if(q.id===s)q.a=e.target.value===""?null:+e.target.value});sv("pq-bank",bank);renderBank()}});
+function collect(){document.querySelectorAll("#draft .card").forEach(function(c){var q=draft[+c.getAttribute("data-i")];if(!q)return;q.q=c.querySelector(".dq").value;
+  q.o=[].map.call(c.querySelectorAll(".do"),function(i){return i.value});var r=c.querySelector("input[type=radio]:checked");q.a=r?+r.value:null})}
+/* পরীক্ষা */
+function pool(src){var p=bank.filter(function(q){return q.a!=null&&q.o[q.a]!=null});return src==="wrong"?p.filter(function(q){return wrong.indexOf(q.id)>=0}):p}
+function info(){$("pinfo").textContent="পরীক্ষার উপযোগী প্রশ্ন "+bn(pool("all").length)+" টি, আগে ভুল হওয়া "+bn(pool("wrong").length)+" টি।"}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function start(qs,min,neg,pm){ex={qs:qs,ans:[],i:0,neg:neg,pm:pm,end:Date.now()+min*60000};$("setup").hidden=true;$("res").hidden=true;$("run").hidden=false;clearInterval(tm);tm=setInterval(tick,1000);tick();ask()}
+$("go").onclick=function(){
+  var p=shuf(pool($("sr").value)),n=Math.min(Math.max(1,+$("n").value||1),p.length),m=Math.max(1,+$("m").value||1);
+  if(!p.length){msg("emsg","এই বিভাগে উত্তরসহ কোনো প্রশ্ন নেই। প্রশ্নব্যাংকে গিয়ে সঠিক উত্তর ঠিক করুন।");return}
+  msg("emsg","");start(p.slice(0,n),m,+$("ng").value,m/n);
+};
+function tick(){var s=Math.max(0,Math.round((ex.end-Date.now())/1000)),r=s%60;$("tm").textContent=bn(Math.floor(s/60))+":"+(r<10?"০":"")+bn(r);$("tm").className=s<60?"low":"";if(s<=0)finish()}
+function ask(){var x=ex.qs[ex.i],h='<p class="mute">প্রশ্ন '+bn(ex.i+1)+'/'+bn(ex.qs.length)+'</p><p class="stem">'+esc(x.q)+'</p>';
+  x.o.forEach(function(o,j){h+='<button type="button" class="opt'+(ex.ans[ex.i]===j?" on":"")+'" data-o="'+j+'"><b>'+lt(j)+'</b> '+esc(o)+'</button>'});
+  $("qa").innerHTML=h;$("prev").disabled=ex.i===0;$("next").disabled=ex.i===ex.qs.length-1}
+$("prev").onclick=function(){ex.i--;ask()};$("next").onclick=function(){ex.i++;ask()};
+$("fin").onclick=function(){var left=ex.qs.length-ex.ans.filter(function(a){return a!=null}).length;if(!left||confirm(bn(left)+" টি প্রশ্নের উত্তর দেওয়া হয়নি। জমা দেবেন?"))finish()};
+function finish(){
+  clearInterval(tm);var c=0,w=0,s=0,rc=[];
+  ex.qs.forEach(function(x,i){var a=ex.ans[i];
+    if(a==null){s++;rc.push({x:x,a:null})}
+    else if(a===x.a){c++;var k=wrong.indexOf(x.id);if(k>=0)wrong.splice(k,1)}
+    else{w++;rc.push({x:x,a:a});if(wrong.indexOf(x.id)<0)wrong.push(x.id)}});
+  sv("pq-wrong",wrong);
+  var sc=Math.round((c-w*ex.neg)*100)/100,h='<div class="card"><p class="mute">প্রাপ্ত নম্বর</p><p class="big">'+bn(sc)+' / '+bn(ex.qs.length)+'</p><p>সঠিক <b class="good">'+bn(c)+'</b>, ভুল <b class="bad">'+bn(w)+'</b>, উত্তর দেননি '+bn(s)+(ex.neg?'। প্রতি ভুলে '+bn(ex.neg)+' নম্বর কাটা হয়েছে।':'।')+'</p></div>';
+  if(rc.length){h+='<h2>যেগুলো ঠিক করে নিতে হবে</h2>';
+    rc.forEach(function(r){h+='<div class="card"><p class="stem">'+esc(r.x.q)+'</p><p class="'+(r.a==null?"mute":"bad")+'">'+(r.a==null?"উত্তর দেননি":"আপনার উত্তর: "+lt(r.a)+") "+esc(r.x.o[r.a]))+'</p><p class="good">সঠিক উত্তর: '+lt(r.x.a)+") "+esc(r.x.o[r.x.a])+'</p></div>'});
+    h+='<div class="row"><button class="p" id="rt" type="button">এগুলো আবার দিন</button><button id="nw" type="button">নতুন পরীক্ষা</button></div>'}
+  else h+='<p class="good">সবগুলো সঠিক হয়েছে!</p><div class="row"><button id="nw" type="button">নতুন পরীক্ষা</button></div>';
+  $("run").hidden=true;$("res").hidden=false;$("res").innerHTML=h;
+  var q=rc.map(function(r){return r.x}),neg=ex.neg,pm=ex.pm;
+  if($("rt"))$("rt").onclick=function(){start(shuf(q),Math.max(1,Math.ceil(q.length*pm)),neg,pm)};
+  $("nw").onclick=function(){$("res").hidden=true;$("setup").hidden=false;info()};
+}
+/* সাম্প্রতিক */
+function renderNews(){
+  var a=news.slice().sort(function(x,y){return String(y.date||"")<String(x.date||"")?-1:1});
+  $("nlist").innerHTML=a.length?a.map(function(n){return '<div class="card"><p class="mute">'+esc(n.date||"")+(n.tag?" ("+esc(n.tag)+")":"")+'</p><b>'+esc(n.title||"")+'</b><p>'+esc(n.text||"")+'</p></div>'}).join(""):'<p class="mute">এখনও কোনো তথ্য নেই। "আপডেট আনুন" চাপুন অথবা JSON ফাইল দিন।</p>';
+}
+function fetchNews(){
+  fetch("current.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(j){
+    var a=Array.isArray(j)?j:j.news;if(!Array.isArray(a))throw 0;news=a;sv("pq-news",news);renderNews();msg("nmsg","আপডেট হয়েছে। মোট "+bn(a.length)+" টি তথ্য, এখন অফলাইনেও পড়া যাবে।")
+  }).catch(function(){msg("nmsg","ইন্টারনেট নেই বা নতুন তথ্য পাওয়া যায়নি। সংরক্ষিত তথ্য দেখানো হচ্ছে।")});
+}
+$("nf").onclick=fetchNews;
+$("nfile").onchange=async function(){var f=this.files[0];if(!f)return;
+  try{var j=JSON.parse(await f.text()),a=Array.isArray(j)?j:j.news,seen={};news.forEach(function(n){seen[n.date+n.title]=1});
+    a.forEach(function(n){if(n&&n.title&&!seen[n.date+n.title])news.push(n)});sv("pq-news",news);renderNews();msg("nmsg","ফাইল থেকে তথ্য যোগ হয়েছে।")}
+  catch(e){msg("nmsg","ফাইলটি পড়া যায়নি।")}this.value=""};
+show("bank");renderBank();renderNews();if(navigator.onLine)fetchNews();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+})();
+</script>
+</body>
+</html>
